@@ -1,0 +1,69 @@
+<?php
+/* @var \CheskaAguiluz\HelloWorld\Block\Hello $block */
+?>
+<h1 style="color: red;"><?= $block->getText() ?></h1>
+
+<div id="app">
+    <h2>{{ message }}</h2>
+    <button @click="changeMessage">Click Me</button>
+    <br/>
+    <button @click="changeMessage2">Click Me</button>
+    <p v-show="changeMessage2">{{ message2 }}</h2>
+
+    <br/><br/>
+    
+    <input v-model="name" placeholder="Enter your name">
+    <p v-if="name">Hello, {{ name }}!</p>
+    <p v-show="name">Welcome to my page, {{ name }}!</p>
+
+    <br/><br/>
+
+    <button @click="isVisible = !isVisible">
+        Toggle Message
+    </button>
+    <p v-if="isVisible">This is a conditional message.</p>
+
+    <br/><br/>
+
+    <ul>
+        <li v-for="product in products" :key="product">[{{ product.sku }}] {{ product.name }} - ${{ product.price }}</li>
+    </ul>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3"></script>
+<script>
+    const app = Vue.createApp({
+        data() {
+            return { 
+                message: "Hello, Vue!",
+                message2: "",
+                name: "",
+                products: [],
+                isVisible: false
+            };
+        },
+        methods: {
+            changeMessage() {
+                this.message = "You clicked the button!";
+            },
+            changeMessage2() {
+                this.message2 = "You trigerred a prompt!";
+                alert('Hello World!');
+            }
+        },
+        created(){ // Data is initialized (but DOM is not ready)
+            fetch('/helloworld/data/product')
+            .then(response => response.json())
+            .then(data => {
+                this.products = data;
+            })
+            .catch(error => console.error("Error fetching products:", error));
+        },
+        mounted() { // DOM is ready, and Vue can interact with it
+        },
+        updated(){// Runs when data changes and UI updates.
+        }
+    });
+    
+    app.mount("#app");
+</script>
